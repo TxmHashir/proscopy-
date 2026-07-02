@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scope Shield
 
-## Getting Started
+Scope Shield is a Next.js web app for freelancers that runs two checks before they say yes to a client: a contract fairness review and a scope/price estimate with live business research.
 
-First, run the development server:
+## What it does
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Contract risk checker for SOWs, briefs, and chat messages
+- Scope and price estimator with grounded business context
+- Editorial, redline-inspired UI designed to feel like a review workspace
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Gemini API via @google/genai
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How Google AI is used
 
-## Learn More
+- The contract checker uses structured-output Gemini calls to return a risk score, summary, and categorized flags.
+- The scope/price checker uses a two-step Gemini architecture in src/lib/scope-check.ts:
+  1. A grounding-enabled call with Google Search and Google Maps tools to research the business.
+  2. A second structured-output call that turns the research notes into a scoping estimate, budget signal, and clarifying questions.
 
-To learn more about Next.js, take a look at the following resources:
+## Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Install dependencies
+   ```bash
+   npm install
+   ```
+2. Create a local environment file from the example and add your Gemini key
+   ```bash
+   copy .env.local.example .env.local
+   ```
+   Then edit .env.local and set:
+   ```env
+   GEMINI_API_KEY=your_actual_api_key_here
+   ```
+3. Make sure the Gemini key has Search and Maps grounding enabled in Google AI Studio.
+4. Run the app
+   ```bash
+   npm run dev
+   ```
+5. Open http://localhost:3000
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Authentication note
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Auth is intentionally mocked for hackathon rules. The login form stores a temporary profile in localStorage so the dashboard can be explored without a real backend.
